@@ -1,0 +1,44 @@
+# ==========================================
+# Project Specific Rules
+# ==========================================
+# Claude settings / context folder
+.claude/
+
+# Agent context and status file
+AGENT.md
+
+# Tools directory (scripts, scaffolders, etc.)
+tools/
+
+# ==========================================
+# Operating System & IDE Exclusions
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+Desktop.ini
+
+# Editors & IDEs
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary & Log files
+*.log
+*.tmp
+*.bak
