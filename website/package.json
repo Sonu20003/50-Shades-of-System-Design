@@ -1,0 +1,24 @@
+{
+  "name": "50-shades-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Animated reader website for 50 Shades of System Design, servable on the local network.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "start": "node build.mjs && node serve.mjs",
+    "dev": "node build.mjs && node serve.mjs --watch"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.2.5",
+    "@fontsource-variable/jetbrains-mono": "5.2.5",
+    "@fontsource-variable/space-grotesk": "5.2.5",
+    "github-slugger": "2.0.0",
+    "highlight.js": "11.11.1",
+    "js-yaml": "4.1.0",
+    "markdown-it": "14.1.0",
+    "mermaid": "11.4.1",
+    "qrcode": "1.5.4"
+  }
+}

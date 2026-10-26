@@ -42,3 +42,9 @@ Desktop.ini
 *.log
 *.tmp
 *.bak
+
+# ==========================================
+# Website (generated / installed)
+# ==========================================
+website/node_modules/
+website/dist/

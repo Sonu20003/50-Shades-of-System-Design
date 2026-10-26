@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fifty Shades of System Design</title>
+  <meta name="description" content="A practitioner's field guide to modern backend system design, from low traffic to hyperscale. 50 chapters, 4 architecture deep dives, interactive animations.">
+  <meta name="theme-color" content="#07070d" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="50 Shades">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css?v=__BUILD__">
+  <script>
+    // Apply saved theme/size before first paint (no flash).
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('sd50:settings') || '{}');
+        var t = s.theme || 'auto';
+        if (t === 'auto') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+        if (s.size) document.documentElement.style.setProperty('--fs-read', s.size + 'px');
+        if (s.font) document.documentElement.dataset.font = s.font;
+        if (s.motion === 'reduced') document.documentElement.dataset.motion = 'reduced';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="booting">
+  <a class="skip-link" href="#view">Skip to content</a>
+
+  <!-- Boot splash -->
+  <div id="boot" aria-hidden="true">
+    <div class="boot-mark">
+      <svg viewBox="0 0 64 64" class="boot-logo"><use href="#i-logo"/></svg>
+      <div class="boot-bar"><span></span></div>
+    </div>
+  </div>
+
+  <div id="read-progress" aria-hidden="true"><span></span></div>
+
+  <header id="topbar">
+    <button class="icon-btn only-mobile" id="btn-menu" aria-label="Open book navigation"><svg><use href="#i-menu"/></svg></button>
+    <a href="#/" class="brand" aria-label="Home">
+      <svg class="brand-logo" viewBox="0 0 64 64"><use href="#i-logo"/></svg>
+      <span class="brand-text"><b>50</b> Shades <span class="brand-of">of</span> System Design</span>
+    </a>
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+    <div class="top-actions">
+      <button class="search-trigger" id="btn-search" aria-label="Search the book">
+        <svg><use href="#i-search"/></svg><span class="st-label">Search the book…</span><kbd class="st-kbd">Ctrl K</kbd>
+      </button>
+      <button class="icon-btn" id="btn-theme" aria-label="Toggle theme"><svg class="ic-sun"><use href="#i-sun"/></svg><svg class="ic-moon"><use href="#i-moon"/></svg></button>
+      <button class="icon-btn" id="btn-settings" aria-label="Reading settings"><svg><use href="#i-type"/></svg></button>
+    </div>
+  </header>
+
+  <aside id="sidebar" aria-label="Book navigation">
+    <div class="sb-head">
+      <div class="sb-progress">
+        <svg viewBox="0 0 44 44" class="ring"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle class="ring-fg" cx="22" cy="22" r="18" id="sb-ring"/></svg>
+        <div><b id="sb-done">0</b> / <span id="sb-total">59</span> read<small id="sb-sub">Your progress is saved on this device</small></div>
+      </div>
+      <button class="icon-btn only-mobile" id="btn-close-sb" aria-label="Close navigation"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <nav id="sb-nav"></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main id="view" tabindex="-1"></main>
+
+  <!-- Right rail TOC (desktop) -->
+  <aside id="toc-rail" aria-label="On this page"></aside>
+
+  <!-- Mobile dock -->
+  <nav id="dock" aria-label="Quick actions">
+    <button data-act="menu"><svg><use href="#i-book"/></svg><span>Book</span></button>
+    <button data-act="toc"><svg><use href="#i-list"/></svg><span>Contents</span></button>
+    <button data-act="search" class="dock-main"><svg><use href="#i-search"/></svg><span>Search</span></button>
+    <button data-act="settings"><svg><use href="#i-type"/></svg><span>Aa</span></button>
+    <button data-act="top"><svg><use href="#i-up"/></svg><span>Top</span></button>
+  </nav>
+
+  <!-- Bottom sheet (mobile TOC / settings) -->
+  <div id="sheet" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet-grip"></div>
+    <div class="sheet-body"></div>
+  </div>
+
+  <!-- Search palette -->
+  <div id="search" role="dialog" aria-modal="true" aria-label="Search" aria-hidden="true">
+    <div class="search-panel">
+      <div class="search-box">
+        <svg><use href="#i-search"/></svg>
+        <input id="search-input" type="search" placeholder="Search 165k words — try “consistent hashing”, “p99”, “outbox”…" autocomplete="off" spellcheck="false">
+        <button class="search-esc" id="search-close">Esc</button>
+      </div>
+      <div class="search-results" id="search-results"></div>
+      <div class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+    </div>
+  </div>
+
+  <!-- Glossary popover -->
+  <div id="gloss-pop" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Full-screen diagram viewer -->
+  <div id="viewer" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="viewer-bar"><span id="viewer-title">Diagram</span><div><button class="icon-btn" id="viewer-reset" aria-label="Reset zoom"><svg><use href="#i-refresh"/></svg></button><button class="icon-btn" id="viewer-close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div></div>
+    <div class="viewer-stage" id="viewer-stage"><div class="viewer-content" id="viewer-content"></div></div>
+    <div class="viewer-hint">Pinch or scroll to zoom · drag to pan · double-tap to reset</div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+    </defs>
+    <symbol id="i-logo" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="none" stroke="url(#g-logo)" stroke-width="4"/><circle cx="20" cy="22" r="5" fill="#a78bfa"/><circle cx="44" cy="22" r="5" fill="#22d3ee"/><circle cx="32" cy="44" r="5" fill="#34d399"/><path d="M20 22L44 22L32 44Z" fill="none" stroke="url(#g-logo)" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h10v2M9 5v14M7 19h4M14 13v-1h6v1M17 12v7M15.5 19h3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-arrow-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.3L3 16M3 21v-5h5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-diagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="16" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><path d="M10 5.5h4M17.5 8v8"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></symbol>
+    <!-- part icons -->
+    <symbol id="p-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+    <symbol id="p-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+    <symbol id="p-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9S14.5 18.2 12 21c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z"/></symbol>
+    <symbol id="p-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-13M4 12c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8"/></symbol>
+    <symbol id="p-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="p-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".55"/></symbol>
+    <symbol id="p-atom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1.6" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></symbol>
+    <symbol id="p-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 19.1a10 10 0 0 0 0-14.2"/></symbol>
+    <symbol id="p-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke-linecap="round"/></symbol>
+    <symbol id="p-boxes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+    <symbol id="p-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="p-cases" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7-6.2-3.5-6.2 3.5 1.4-7L2 9.3l7-.8z"/></symbol>
+    <symbol id="p-appendix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  </svg>
+
+  <script type="module" src="js/app.js?v=__BUILD__"></script>
+</body>
+</html>
